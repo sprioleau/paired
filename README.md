@@ -1,4 +1,47 @@
-# paired
+# Paired
+
 🃏 Card Matching Game for Kids
 
 [![Netlify Status](https://api.netlify.com/api/v1/badges/5d24f9b1-a6fe-4b03-8acd-e40e19a95551/deploy-status)](https://app.netlify.com/sites/paired/deploys)
+
+Play it at [paired.netlify.app](https://paired.netlify.app).
+
+## Stack
+
+- [React 19](https://react.dev) with [Vite 8](https://vite.dev) and TypeScript 7
+- [React Router 8](https://reactrouter.com) and [Zustand 5](https://zustand.docs.pmnd.rs) for game state
+- Sass for styles
+- [vite-plugin-pwa](https://vite-pwa-org.netlify.app) for the offline service worker
+- [Biome](https://biomejs.dev) for linting and formatting
+- [Vitest](https://vitest.dev) for unit tests and [Playwright](https://playwright.dev) for end-to-end tests
+
+## Getting started
+
+Use Node 22 (see `.nvmrc`) and pnpm (pinned in `package.json`, `corepack enable` sets it up).
+
+```sh
+pnpm install
+pnpm dev          # http://localhost:3000
+```
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `pnpm dev` | Start the dev server |
+| `pnpm build` | Type-check and build to `build/` |
+| `pnpm preview` | Serve the production build |
+| `pnpm lint` / `pnpm format` | Check / fix with Biome |
+| `pnpm typecheck` | Run `tsc --noEmit` |
+| `pnpm test` | Run unit tests |
+| `pnpm test:e2e` | Build, serve and run the Playwright suite (desktop and mobile) |
+
+Set `E2E_BASE_URL` to run the Playwright suite against an app that is already running, such as an older build:
+
+```sh
+E2E_BASE_URL=http://localhost:5050 pnpm test:e2e
+```
+
+## Decks
+
+Each deck lives in `src/decks/<deck-id>.ts` and lists its cards. Every card is dealt twice.

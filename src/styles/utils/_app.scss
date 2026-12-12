@@ -1,7 +1,6 @@
-$purple : #b500ff;
-$white : #fff;
-
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
@@ -31,9 +30,9 @@ img {
   display: block;
 }
 
-ul, li {
+ul,
+li {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-

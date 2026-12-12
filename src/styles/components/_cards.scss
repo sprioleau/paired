@@ -1,3 +1,6 @@
+@use "../utils/variables" as *;
+@use "../utils/mixins" as *;
+
 .cards {
   --desired-card-size: 12rem;
   display: grid;
@@ -9,7 +12,7 @@
   -webkit-perspective: 1000px;
 
   &::before {
-    content: '';
+    content: "";
     width: 0;
     padding-bottom: 100%;
     grid-row: 1 / 1;

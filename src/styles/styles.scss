@@ -1,14 +1,12 @@
-@import "utils/variables";
-@import "utils/mixins";
-@import "utils/app";
-@import "utils/layout";
+@use "utils/app";
+@use "utils/layout";
 
-@import "components/icon";
-@import "components/button";
-@import "components/scoreboard";
-@import "components/toolbar";
-@import "components/cards";
-@import "components/card";
-@import "components/confetti-blast";
-@import "components/game-finished";
-@import "components/deck-select";
+@use "components/icon";
+@use "components/button";
+@use "components/scoreboard";
+@use "components/toolbar";
+@use "components/cards";
+@use "components/card";
+@use "components/confetti-blast";
+@use "components/game-finished";
+@use "components/deck-select";
