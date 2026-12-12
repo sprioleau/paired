@@ -118,6 +118,19 @@ test("finding every pair shows the win screen", async ({ page }) => {
   await expect(finished).toBeVisible();
   await expect(finished).toContainText("Great Job! You found all of the matches!");
 
+  // The win screen covers the board: nothing from the board pokes through it.
+  const covered = await page.evaluate(() =>
+    [...document.querySelectorAll(".cards .card")].every((el) => {
+      const r = el.getBoundingClientRect();
+      const x = Math.min(Math.max(r.left + r.width / 2, 1), window.innerWidth - 1);
+      const y = Math.min(Math.max(r.top + r.height / 2, 1), window.innerHeight - 1);
+      return document.elementFromPoint(x, y)?.closest(".game-finished, .confetti") != null;
+    }),
+  );
+  expect(covered).toBe(true);
+  const backdrop = await finished.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(backdrop).toBe("rgb(255, 255, 255)");
+
   await finished.getByRole("button", { name: /reset game/i }).click();
   await expect(finished).toBeHidden();
   await expect(score(page)).toHaveText("0");

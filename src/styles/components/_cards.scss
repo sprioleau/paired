@@ -3,6 +3,11 @@
 
 .cards {
   --desired-card-size: 12rem;
+  // Keep the cards' 3D flip inside their own stacking context. Without this, faces
+  // raised with translateZ() paint through the win screen and confetti above them.
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
   display: grid;
   gap: clamp(1rem, 2vw, 1.5rem);
   grid-template-columns: repeat(auto-fill, minmax(var(--desired-card-size), 1fr));
