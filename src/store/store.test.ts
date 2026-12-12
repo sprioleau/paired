@@ -93,6 +93,7 @@ describe("game store", () => {
     expect(useStore.getState().hideMatches).toBe(true);
     useStore.getState().selectDeck("pokemon");
     expect(useStore.getState().userSelectedDeck.id).toBe("pokemon");
+    expect(useStore.getState().deck.id).toBe("pokemon");
     useStore.getState().selectDeck("missing");
     expect(useStore.getState().userSelectedDeck.id).toBe("pokemon");
   });

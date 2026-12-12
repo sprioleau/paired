@@ -10,13 +10,13 @@ test("lists every deck with its title and cover image", async ({ page }) => {
   await expect(titles).toHaveText(DECKS.map((d) => d.title));
 
   const covers = page.locator(".deck-select__cover-image");
-  for (const [index, deck] of DECKS.entries()) {
+  for (const index of DECKS.keys()) {
     const cover = covers.nth(index);
     const name = await cover.getAttribute("data-name");
     expect(name).toBeTruthy();
     const url = await imageUrlOf(cover);
-    expect(url).toContain(name as string);
-    expect(url).toContain(deck.id);
+    // Old builds served /images/<deck>/<name>.gif, new ones /assets/<name>-<hash>.webp.
+    expect(url).toMatch(new RegExp(`/${name}[-.]`));
   }
 });
 
@@ -54,16 +54,15 @@ for (const deck of DECKS) {
     expect([...counts.values()].every((c) => c === 2)).toBe(true);
 
     const url = await imageUrlOf(cards(page).first());
-    expect(url).toContain(names[0]);
-    expect(url).toContain(deck.id);
+    expect(url).toMatch(new RegExp(`/${names[0]}[-.]`));
   });
 }
 
 test("opening /play directly deals the default deck", async ({ page }) => {
   await page.goto("/play");
   await expect(cards(page)).toHaveCount(20);
-  const url = await imageUrlOf(cards(page).first());
-  expect(url).toContain("favorite-characters");
+  const names = await readBoard(page);
+  expect(names).toContain("peppa");
   await expect(page.locator(".toolbar")).toBeVisible();
 });
 

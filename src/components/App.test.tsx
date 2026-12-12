@@ -5,6 +5,11 @@ import App from "./App";
 
 // The confetti animation needs a real canvas/SVG engine; it isn't under test here.
 vi.mock("lottie-react", () => ({ LottieSvg: () => null }));
+// jsdom never loads images; treat every deck as already preloaded.
+vi.mock("@/assets/imageCache", () => ({
+  areImagesLoaded: () => true,
+  preloadImages: () => Promise.resolve(),
+}));
 
 describe("App", () => {
   it("shows the deck list at /", () => {

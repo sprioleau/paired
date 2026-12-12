@@ -1,11 +1,13 @@
 /** One card face as it is authored in a deck. Each one is dealt twice. */
 export interface CardData {
-  filename: string;
+  /** URL of the card art. Bundled decks resolve it at build time; a remote deck can use any URL. */
+  image: string;
+  /** Identifies the pair: both copies of a card share it. */
   name: string;
   backgroundColor: string;
 }
 
-/** A deck as it is authored (today in src/decks, later possibly from a database). */
+/** A playable deck. Today these come from src/decks; the shape doesn't assume where. */
 export interface DeckData {
   id: string;
   title: string;

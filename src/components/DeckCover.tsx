@@ -1,7 +1,9 @@
 import { type LottieHandle, LottieSvg } from "lottie-react";
 import { useRef } from "react";
 import { useNavigate } from "react-router";
+import { preloadImages } from "@/assets/imageCache";
 import confettiBurst from "@/constants/confetti-burst.json";
+import { deckImageUrls } from "@/hooks/useDeckImages";
 import useStore from "@/store";
 import type { DeckData } from "@/types";
 
@@ -10,13 +12,18 @@ interface Props {
   onSelect: () => void;
 }
 
-export default function DeckCover({ deck: { id, title, cards, coverIndex }, onSelect }: Props) {
+export default function DeckCover({ deck, onSelect }: Props) {
+  const { id, title, cards, coverIndex } = deck;
   const selectDeck = useStore((state) => state.selectDeck);
   const navigate = useNavigate();
   const lottieRef = useRef<LottieHandle>(null);
   const coverCard = cards[coverIndex];
 
+  // Start fetching the deck as soon as a player shows interest in it.
+  const preloadDeck = () => void preloadImages(deckImageUrls(deck));
+
   const handleSelectDeck = () => {
+    preloadDeck();
     onSelect();
     lottieRef.current?.play();
     selectDeck(id);
@@ -32,8 +39,10 @@ export default function DeckCover({ deck: { id, title, cards, coverIndex }, onSe
           data-name={coverCard.name}
           type="button"
           onClick={handleSelectDeck}
+          onPointerEnter={preloadDeck}
+          onFocus={preloadDeck}
           style={{
-            backgroundImage: `url(/images/${id}/${coverCard.filename})`,
+            backgroundImage: `url(${coverCard.image})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",

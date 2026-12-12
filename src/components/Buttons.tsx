@@ -1,6 +1,7 @@
 import { BiHide, BiReset, BiShow } from "react-icons/bi";
 import { MdPhotoSizeSelectActual, MdVolumeOff, MdVolumeUp } from "react-icons/md";
 import { useNavigate } from "react-router";
+import backgroundMusicUrl from "@/assets/audio/background-trim.mp3";
 import { sounds } from "@/constants";
 import useBackgroundAudio from "@/hooks/useBackgroundAudio";
 import useStore from "@/store";
@@ -59,7 +60,7 @@ export function ShowHideMatchesButton() {
 }
 
 export function SoundOnOffButton() {
-  const { isPlaying, setIsPlaying } = useBackgroundAudio({ url: "/audio/background-trim.mp3" });
+  const { isPlaying, setIsPlaying } = useBackgroundAudio({ url: backgroundMusicUrl });
 
   return (
     <button

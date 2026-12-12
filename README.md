@@ -45,3 +45,24 @@ E2E_BASE_URL=http://localhost:5050 pnpm test:e2e
 ## Decks
 
 Each deck lives in `src/decks/<deck-id>.ts` and lists its cards. Every card is dealt twice.
+Card art lives in `src/assets/decks/<deck-id>/` as WebP. Vite fingerprints each file, so
+`/assets/*` is served with `Cache-Control: immutable` (see `public/_headers`).
+
+To add art, convert the originals (GIF, PNG, JPEG or WebP; animation is kept):
+
+```sh
+node scripts/optimize-deck-images.ts ~/Downloads/my-deck my-deck
+```
+
+### How images load
+
+- `src/assets/imageCache.ts` loads each image URL once per page and keeps the decoded
+  image, so every later use paints instantly with no request.
+- Deck covers are cached when the deck list shows. A deck's cards start loading when a
+  player hovers, focuses or picks it, and the board is dealt only once every face is
+  decoded, so a card never flips to a blank face.
+- The service worker keeps fingerprinted art and sounds in a cache-first store for offline play.
+
+Components only see a card's `image` URL, so a deck stored elsewhere (for example,
+community decks in a database) can supply URLs from its own storage and get the same
+preloading.

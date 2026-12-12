@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import gameSoundsUrl from "@/assets/audio/game-sounds.mp3";
 import { sounds } from "@/constants";
 import availableDecks, { DEFAULT_DECK_ID, findDeck } from "@/decks";
 import type { Deck, DeckData, Sound } from "@/types";
@@ -28,13 +29,18 @@ export interface GameState {
 let soundTimer: ReturnType<typeof setTimeout> | undefined;
 let gameSounds: HTMLAudioElement | undefined;
 
-/** One shared element for the sound sprite, created on first use. */
+/** One shared element for the sound sprite, loaded once up front. */
 function getGameSounds() {
-  gameSounds ??= new Audio("/audio/game-sounds.mp3");
+  if (!gameSounds) {
+    gameSounds = new Audio(gameSoundsUrl);
+    gameSounds.preload = "auto";
+  }
   return gameSounds;
 }
 
 const initialDeck = findDeck(DEFAULT_DECK_ID) ?? availableDecks[0];
+
+if (typeof window !== "undefined") getGameSounds();
 
 export const useStore = create<GameState>()((set, get) => ({
   deck: generateDeckFromData(initialDeck),
@@ -72,7 +78,8 @@ export const useStore = create<GameState>()((set, get) => ({
   selectDeck: (deckId) => {
     get().playSound(sounds.confirm);
     const deck = findDeck(deckId);
-    if (deck) set({ userSelectedDeck: deck });
+    // Deal the new deck right away so the board never shows the previous deck's cards.
+    if (deck) set({ userSelectedDeck: deck, deck: generateDeckFromData(deck) });
   },
 
   selectCard: (cardId) => {

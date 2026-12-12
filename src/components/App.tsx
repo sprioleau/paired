@@ -36,12 +36,6 @@ export default function App() {
           </Routes>
         </BrowserRouter>
       </main>
-      {/* biome-ignore lint/a11y/useMediaCaption: sound effects sprite, no speech */}
-      <audio
-        src="/audio/game-sounds.mp3"
-        preload="auto"
-        data-game-sounds
-      />
     </div>
   );
 }

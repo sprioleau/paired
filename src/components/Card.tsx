@@ -7,10 +7,9 @@ interface Props {
   onSelect: (id: number) => void;
 }
 
-export default function Card({ card: { id, filename, name, backgroundColor }, onSelect }: Props) {
+export default function Card({ card: { id, image, name, backgroundColor }, onSelect }: Props) {
   const isSelected = useStore((state) => state.selectedIds.includes(id));
   const isMatched = useStore((state) => state.matches.includes(name));
-  const deckId = useStore((state) => state.deck.id);
   const hideMatches = useStore((state) => state.hideMatches);
 
   return (
@@ -25,7 +24,7 @@ export default function Card({ card: { id, filename, name, backgroundColor }, on
       >
         <div
           className="card__image"
-          style={{ backgroundImage: `url(/images/${deckId}/${filename})` }}
+          style={{ backgroundImage: `url(${image})` }}
           data-name={name}
         />
       </div>

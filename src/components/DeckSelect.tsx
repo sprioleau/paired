@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { preloadImages } from "@/assets/imageCache";
 import availableDecks from "@/decks";
 import DeckCover from "./DeckCover";
 
 export default function DeckSelect() {
   const [allowSelections, setAllowSelections] = useState(true);
+
+  // Keep the cover art in the shared cache so coming back to this page never refetches it.
+  useEffect(() => {
+    void preloadImages(availableDecks.map((deck) => deck.cards[deck.coverIndex].image));
+  }, []);
 
   return (
     <div className="deck-select">

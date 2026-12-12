@@ -1,31 +1,31 @@
-import type { DeckData } from "@/types";
+import { localDeck } from "./images";
 
-const deck: DeckData = {
+const deck = localDeck({
   id: "disney",
   title: "Disney",
   coverIndex: 4,
   cards: [
-    { filename: "mulan.gif", name: "mulan", backgroundColor: "#ffe119" },
-    { filename: "abu.gif", name: "abu", backgroundColor: "#3cb44b" },
-    { filename: "mushu.gif", name: "mushu", backgroundColor: "#4363d8" },
+    { file: "mulan", name: "mulan", backgroundColor: "#ffe119" },
+    { file: "abu", name: "abu", backgroundColor: "#3cb44b" },
+    { file: "mushu", name: "mushu", backgroundColor: "#4363d8" },
     {
-      filename: "aladdin-and-jasmine.gif",
+      file: "aladdin-and-jasmine",
       name: "aladdin-and-jasmine",
       backgroundColor: "#e6194b",
     },
-    { filename: "olaf.gif", name: "olaf", backgroundColor: "#f58231" },
-    { filename: "anna.gif", name: "anna", backgroundColor: "#911eb4" },
-    { filename: "pocahontas.gif", name: "pocahontas", backgroundColor: "#46f0f0" },
-    { filename: "genie.gif", name: "genie", backgroundColor: "#f032e6" },
-    { filename: "princess-jasmine.gif", name: "princess-jasmine", backgroundColor: "#bcf60c" },
+    { file: "olaf", name: "olaf", backgroundColor: "#f58231" },
+    { file: "anna", name: "anna", backgroundColor: "#911eb4" },
+    { file: "pocahontas", name: "pocahontas", backgroundColor: "#46f0f0" },
+    { file: "genie", name: "genie", backgroundColor: "#f032e6" },
+    { file: "princess-jasmine", name: "princess-jasmine", backgroundColor: "#bcf60c" },
     {
-      filename: "lumiere-and-cogsworth.gif",
+      file: "lumiere-and-cogsworth",
       name: "lumiere-and-cogsworth",
       backgroundColor: "#fabebe",
     },
-    { filename: "princess-tiana.gif", name: "princess-tiana", backgroundColor: "#abcdff" },
-    { filename: "moana.gif", name: "moana", backgroundColor: "#99ffaa" },
+    { file: "princess-tiana", name: "princess-tiana", backgroundColor: "#abcdff" },
+    { file: "moana", name: "moana", backgroundColor: "#99ffaa" },
   ],
-};
+});
 
 export default deck;

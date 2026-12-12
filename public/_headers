@@ -1,11 +1,10 @@
 # Netlify response headers. https://docs.netlify.com/routing/headers/
 
-# Vite fingerprints everything under /assets, so it can be cached forever.
+# Vite fingerprints everything under /assets (code, card art, sounds), so the
+# browser can keep it forever and never re-download or revalidate it.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-# The service worker and its registration must always be revalidated so updates ship.
+# The service worker must always be revalidated so updates ship.
 /service-worker.js
   Cache-Control: no-cache
-/workbox-*.js
-  Cache-Control: public, max-age=31536000, immutable
