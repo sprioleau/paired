@@ -72,3 +72,12 @@ test("unknown routes render the header but no page content", async ({ page }) =>
   await expect(page.locator(".deck-select")).toHaveCount(0);
   await expect(cards(page)).toHaveCount(0);
 });
+
+test("a deck picked further down the list opens the board at the top", async ({ page }) => {
+  await page.setViewportSize({ width: 720, height: 560 });
+  // Numbers 0-10 is the last deck, so clicking it scrolls the list.
+  await startDeck(page, "Numbers 0-10");
+  await expect(cards(page).first()).toBeVisible();
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await expect(page.getByRole("button", { name: /hide matches/i })).toBeInViewport();
+});
