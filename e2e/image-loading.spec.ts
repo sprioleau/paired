@@ -3,7 +3,10 @@ import { card, cards, imageUrlOf, pairsOf, readBoard, startDeck } from "./helper
 
 // These check the image-loading fix, so they only describe the current build.
 
-test("every card face is decoded before the board is dealt", async ({ page, context }) => {
+test("every card face and the card back are decoded before the board is dealt", async ({
+  page,
+  context,
+}) => {
   await page.goto("/");
   // A slow phone connection, so the board would appear before the art finishes loading.
   const cdp = await context.newCDPSession(page);
@@ -13,12 +16,30 @@ test("every card face is decoded before the board is dealt", async ({ page, cont
     downloadThroughput: (4 * 1024 * 1024) / 8,
     uploadThroughput: (1024 * 1024) / 8,
   });
+  // Note whether the card back was already decoded at the moment the board first appears.
+  await page.evaluate(() => {
+    const w = window as unknown as { backReadyOnDeal?: boolean };
+    const observer = new MutationObserver(() => {
+      const back = document.querySelector(".card__back");
+      if (!back) return;
+      observer.disconnect();
+      const src = getComputedStyle(back).backgroundImage.match(/url\("?(.*?)"?\)/)?.[1] ?? "";
+      const img = new Image();
+      img.src = src;
+      w.backReadyOnDeal = src.includes("card-back") && img.complete && img.naturalWidth > 0;
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   await page
     .locator(".deck-select__deck", { hasText: "Alexis' Favorite Sonic Characters" })
     .locator(".deck-select__cover-image")
     .click();
   await expect(cards(page)).toHaveCount(20, { timeout: 30_000 });
-  const urls = await Promise.all((await cards(page).all()).map((c) => imageUrlOf(c)));
+  const faces = await Promise.all((await cards(page).all()).map((c) => imageUrlOf(c)));
+  expect(
+    await page.evaluate(() => (window as unknown as { backReadyOnDeal?: boolean }).backReadyOnDeal),
+  ).toBe(true);
+  const urls = faces;
 
   // An image already in the page's memory cache is complete the moment its src is set.
   const complete = await page.evaluate(

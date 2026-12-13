@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import cardBack from "@/assets/card-back.png";
 import { areImagesLoaded, preloadImages } from "@/assets/imageCache";
 import type { DeckData } from "@/types";
 
+/** Every image the board paints for a deck: the card faces plus the shared card back. */
 export function deckImageUrls(deck: DeckData) {
-  return deck.cards.map((card) => card.image);
+  return [cardBack, ...deck.cards.map((card) => card.image)];
 }
 
 /** Preloads a deck's images and reports when every one is ready to paint. */
