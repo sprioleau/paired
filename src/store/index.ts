@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { createSoundSprite, type SoundSprite } from "@/audio/soundSprite";
 import { sounds } from "@/constants";
 import availableDecks, { DEFAULT_DECK_ID, findDeck } from "@/decks";
 import type { Deck, DeckData, Sound } from "@/types";
@@ -25,16 +26,19 @@ export interface GameState {
   resetGame: () => void;
 }
 
-let soundTimer: ReturnType<typeof setTimeout> | undefined;
-let gameSounds: HTMLAudioElement | undefined;
+let gameSounds: SoundSprite | undefined;
 
-/** One shared element for the sound sprite, loaded once up front. */
+/** The sound sprite, downloaded once up front. */
 function getGameSounds() {
-  if (!gameSounds) {
-    gameSounds = new Audio("/sounds/game-sounds.mp3");
-    gameSounds.preload = "auto";
-  }
+  gameSounds ??= createSoundSprite("/sounds/game-sounds.mp3");
   return gameSounds;
+}
+
+/** Browsers keep audio locked until the first tap or key press; unlock it then so the first sound isn't late. */
+if (typeof window !== "undefined") {
+  const unlock = () => getGameSounds().unlock();
+  window.addEventListener("pointerdown", unlock, { once: true, capture: true });
+  window.addEventListener("keydown", unlock, { once: true, capture: true });
 }
 
 const initialDeck = findDeck(DEFAULT_DECK_ID) ?? availableDecks[0];
@@ -52,15 +56,7 @@ export const useStore = create<GameState>()((set, get) => ({
   generateShuffledDeck: () =>
     set((state) => ({ deck: generateDeckFromData(state.userSelectedDeck) })),
 
-  playSound: ({ startTime, duration, volume = 0.65 }) => {
-    const audio = getGameSounds();
-    if (soundTimer) clearTimeout(soundTimer);
-    audio.volume = volume;
-    audio.currentTime = startTime;
-    // Browsers reject play() until the page has had a user gesture; that is fine to ignore.
-    audio.play()?.catch(() => {});
-    soundTimer = setTimeout(() => audio.pause(), duration * 1000);
-  },
+  playSound: (sound) => getGameSounds().play(sound),
 
   addToScoreBy: (amount) => set((state) => ({ score: state.score + amount })),
 
