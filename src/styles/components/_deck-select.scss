@@ -125,3 +125,8 @@
   align-items: center;
   gap: 1rem;
 }
+
+// The confetti on the deck covers is wider than a phone screen; don't let it scroll the page sideways.
+.deck-select {
+  overflow-x: clip;
+}

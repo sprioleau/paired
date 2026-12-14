@@ -22,7 +22,8 @@ body {
   padding: 4vw;
   display: flex;
   align-items: center;
-  justify-content: center;
+  // Start at the top, so the header stays put whatever the size of the board.
+  justify-content: flex-start;
   flex-direction: column;
 }
 
@@ -38,6 +39,7 @@ li {
 }
 
 .app {
-  // The confetti on the deck covers is wider than a phone screen; don't let it scroll the page sideways.
-  overflow-x: clip;
+  // Use the screen: up to 1400px wide, with the body's padding at the edges.
+  width: 100%;
+  max-width: 1400px;
 }

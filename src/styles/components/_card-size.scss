@@ -1,0 +1,88 @@
+@use "../utils/variables" as *;
+@use "../utils/mixins" as *;
+
+.card-size {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgba($white, 0.7);
+  box-shadow: 0 5px 10px -5px rgba($purple, 0.3);
+
+  &__label {
+    font-weight: 700;
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #4a3b2c;
+    white-space: nowrap;
+  }
+
+  &__control {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: $purple;
+  }
+
+  &__icon {
+    flex: none;
+
+    &--small {
+      font-size: 1rem;
+    }
+
+    &--large {
+      font-size: 1.4rem;
+    }
+  }
+
+  &__input {
+    width: 7rem;
+    accent-color: $purple;
+    cursor: pointer;
+  }
+}
+
+// The side variant floats on the right edge, outside the board, on wider screens.
+@media (min-width: 901px) {
+  // Keep the board clear of it.
+  .main-content:has(.card-size--side) {
+    padding-right: 3.5rem;
+  }
+
+  .card-size--side {
+    position: fixed;
+    z-index: 3;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    padding: 0.9rem 0.5rem;
+
+    .card-size__label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+    }
+
+    .card-size__control {
+      flex-direction: column-reverse;
+    }
+
+    .card-size__input {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      width: auto;
+      height: 8rem;
+    }
+  }
+}
+
+@include sm {
+  .card-size {
+    width: 100%;
+    justify-content: center;
+  }
+}

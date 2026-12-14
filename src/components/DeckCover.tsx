@@ -49,7 +49,8 @@ export default function DeckCover({ deck, onSelect, playPath = "/play", children
           onPointerEnter={preloadDeck}
           onFocus={preloadDeck}
           style={{
-            backgroundImage: `url(${coverCard.image})`,
+            // A shaped (saved) deck draws its art inset, like its cards; see _shapes.scss.
+            backgroundImage: shape ? undefined : `url(${coverCard.image})`,
             backgroundSize: "cover",
             backgroundPosition: "center",
             backgroundRepeat: "no-repeat",
@@ -57,6 +58,12 @@ export default function DeckCover({ deck, onSelect, playPath = "/play", children
             position: "relative",
           }}
         >
+          {shape && (
+            <span
+              className="deck-select__cover-art"
+              style={{ backgroundImage: `url(${coverCard.image})` }}
+            />
+          )}
           <LottieSvg
             src={confettiBurst}
             loop={false}

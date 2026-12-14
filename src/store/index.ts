@@ -6,6 +6,10 @@ import type { Deck, DeckData, Sound } from "@/types";
 import { generateDeckFromData, timeout } from "@/utils";
 import type { CardShape } from "../../convex/deckRules";
 
+export type CardSize = "small" | "medium" | "large";
+export const CARD_SIZES: CardSize[] = ["small", "medium", "large"];
+const CARD_SIZE_KEY = "paired:card-size";
+
 export interface GameState {
   deck: Deck;
   userSelectedDeck: DeckData;
@@ -15,6 +19,8 @@ export interface GameState {
   score: number;
   /** The shape cards are drawn in. Starts as the deck's own shape; players can change it. */
   cardShape: CardShape;
+  /** How big the cards are drawn. The player's choice, kept between visits. */
+  cardSize: CardSize;
 
   generateShuffledDeck: () => void;
   playSound: (sound: Sound) => void;
@@ -24,6 +30,9 @@ export interface GameState {
   /** Takes a built-in deck's id or a whole deck (for saved decks). */
   selectDeck: (deck: string | DeckData) => void;
   setCardShape: (shape: CardShape) => void;
+  setCardSize: (size: CardSize) => void;
+  /** Reads the saved size after the page has loaded, so server and browser render the same first frame. */
+  loadCardSize: () => void;
   selectCard: (cardId: number) => void;
   compareCards: (idsToCompare: number[]) => void;
   deselectCards: (after: number, isMatch: boolean) => Promise<void>;
@@ -58,6 +67,7 @@ export const useStore = create<GameState>()((set, get) => ({
   hideMatches: false,
   score: 0,
   cardShape: initialDeck.shape ?? "leaf",
+  cardSize: "large",
 
   generateShuffledDeck: () =>
     set((state) => ({ deck: generateDeckFromData(state.userSelectedDeck) })),
@@ -94,6 +104,26 @@ export const useStore = create<GameState>()((set, get) => ({
   setCardShape: (cardShape) => {
     get().playSound(sounds.buttonSelect);
     set({ cardShape });
+  },
+
+  setCardSize: (cardSize) => {
+    if (cardSize === get().cardSize) return;
+    get().playSound(sounds.buttonSelect);
+    set({ cardSize });
+    try {
+      localStorage.setItem(CARD_SIZE_KEY, cardSize);
+    } catch {
+      // Private browsing can refuse storage; the size still applies to this visit.
+    }
+  },
+
+  loadCardSize: () => {
+    try {
+      const saved = localStorage.getItem(CARD_SIZE_KEY);
+      if (saved && (CARD_SIZES as string[]).includes(saved)) set({ cardSize: saved as CardSize });
+    } catch {
+      // Storage unavailable: keep the default.
+    }
   },
 
   selectCard: (cardId) => {
