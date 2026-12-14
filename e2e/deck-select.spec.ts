@@ -6,10 +6,12 @@ test("lists every deck with its title and cover image", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Paired" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Select a deck!" })).toBeVisible();
 
-  const titles = page.locator(".deck-select__title");
+  // Only the built-in decks: saved decks from other tests may be listed below them.
+  const builtIn = page.getByRole("list", { name: "Paired decks" });
+  const titles = builtIn.locator(".deck-select__title");
   await expect(titles).toHaveText(DECKS.map((d) => d.title));
 
-  const covers = page.locator(".deck-select__cover-image");
+  const covers = builtIn.locator(".deck-select__cover-image");
   for (const index of DECKS.keys()) {
     const cover = covers.nth(index);
     const name = await cover.getAttribute("data-name");
@@ -22,7 +24,9 @@ test("lists every deck with its title and cover image", async ({ page }) => {
 
 test("cover images load", async ({ page }) => {
   await page.goto("/");
-  const covers = page.locator(".deck-select__cover-image");
+  const covers = page
+    .getByRole("list", { name: "Paired decks" })
+    .locator(".deck-select__cover-image");
   await expect(covers).toHaveCount(DECKS.length);
   const urls = await Promise.all((await covers.all()).map((c) => imageUrlOf(c)));
   const loaded = await page.evaluate(

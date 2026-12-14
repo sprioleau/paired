@@ -1,4 +1,5 @@
 import {
+  CardShapeButton,
   DeckSelectButton,
   ResetGameButton,
   ShowHideMatchesButton,
@@ -12,6 +13,7 @@ export default function Toolbar() {
         <ShowHideMatchesButton />
         <ResetGameButton />
         <DeckSelectButton />
+        <CardShapeButton />
         <SoundOnOffButton />
       </div>
     </div>

@@ -36,3 +36,8 @@ li {
   padding: 0;
   list-style: none;
 }
+
+.app {
+  // The confetti on the deck covers is wider than a phone screen; don't let it scroll the page sideways.
+  overflow-x: clip;
+}

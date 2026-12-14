@@ -13,7 +13,8 @@
       "!**/playwright-report",
       "!**/public",
       "!**/src/constants/confetti-burst.json",
-      "!**/*.md"
+      "!**/*.md",
+      "!**/convex/_generated"
     ]
   },
   "formatter": {

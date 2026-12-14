@@ -1,8 +1,9 @@
 "use client";
 
+import clsx from "clsx";
 import { type LottieHandle, LottieSvg } from "lottie-react";
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
+import { type ReactNode, useRef } from "react";
 import { preloadImages } from "@/assets/imageCache";
 import confettiBurst from "@/constants/confetti-burst.json";
 import { deckImageUrls } from "@/hooks/useDeckImages";
@@ -12,10 +13,14 @@ import type { DeckData } from "@/types";
 interface Props {
   deck: DeckData;
   onSelect: () => void;
+  /** Where to go once the confetti finishes. */
+  playPath?: string;
+  /** Shown under the cover, e.g. an Edit link for your own decks. */
+  children?: ReactNode;
 }
 
-export default function DeckCover({ deck, onSelect }: Props) {
-  const { title, cards, coverIndex } = deck;
+export default function DeckCover({ deck, onSelect, playPath = "/play", children }: Props) {
+  const { title, cards, coverIndex, shape } = deck;
   const selectDeck = useStore((state) => state.selectDeck);
   const router = useRouter();
   const lottieRef = useRef<LottieHandle>(null);
@@ -28,7 +33,7 @@ export default function DeckCover({ deck, onSelect }: Props) {
     preloadDeck();
     onSelect();
     lottieRef.current?.play();
-    selectDeck(deck.id);
+    selectDeck(deck);
   };
 
   return (
@@ -36,7 +41,7 @@ export default function DeckCover({ deck, onSelect }: Props) {
       <h3 className="deck-select__title">{title}</h3>
       <div className="deck-select__cover-image-wrapper">
         <button
-          className="deck-select__cover-image"
+          className={clsx("deck-select__cover-image", shape && `shape-${shape}`)}
           aria-label={`Play ${title}`}
           data-name={coverCard.name}
           type="button"
@@ -57,7 +62,7 @@ export default function DeckCover({ deck, onSelect }: Props) {
             loop={false}
             autoplay={false}
             speed={2}
-            subscriptions={{ complete: () => router.push("/play") }}
+            subscriptions={{ complete: () => router.push(playPath) }}
             lottieRef={lottieRef}
             style={{
               position: "absolute",
@@ -71,6 +76,7 @@ export default function DeckCover({ deck, onSelect }: Props) {
           />
         </button>
       </div>
+      {children}
     </li>
   );
 }

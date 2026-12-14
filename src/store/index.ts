@@ -4,6 +4,7 @@ import { sounds } from "@/constants";
 import availableDecks, { DEFAULT_DECK_ID, findDeck } from "@/decks";
 import type { Deck, DeckData, Sound } from "@/types";
 import { generateDeckFromData, timeout } from "@/utils";
+import type { CardShape } from "../../convex/deckRules";
 
 export interface GameState {
   deck: Deck;
@@ -12,13 +13,17 @@ export interface GameState {
   matches: string[];
   hideMatches: boolean;
   score: number;
+  /** The shape cards are drawn in. Starts as the deck's own shape; players can change it. */
+  cardShape: CardShape;
 
   generateShuffledDeck: () => void;
   playSound: (sound: Sound) => void;
   addToScoreBy: (amount: number) => void;
   delayedGenerateShuffledDeck: (after?: number) => Promise<void>;
   toggleHideMatches: () => void;
-  selectDeck: (deckId: string) => void;
+  /** Takes a built-in deck's id or a whole deck (for saved decks). */
+  selectDeck: (deck: string | DeckData) => void;
+  setCardShape: (shape: CardShape) => void;
   selectCard: (cardId: number) => void;
   compareCards: (idsToCompare: number[]) => void;
   deselectCards: (after: number, isMatch: boolean) => Promise<void>;
@@ -52,6 +57,7 @@ export const useStore = create<GameState>()((set, get) => ({
   matches: [],
   hideMatches: false,
   score: 0,
+  cardShape: initialDeck.shape ?? "leaf",
 
   generateShuffledDeck: () =>
     set((state) => ({ deck: generateDeckFromData(state.userSelectedDeck) })),
@@ -70,11 +76,24 @@ export const useStore = create<GameState>()((set, get) => ({
     set((state) => ({ hideMatches: !state.hideMatches }));
   },
 
-  selectDeck: (deckId) => {
+  selectDeck: (deckOrId) => {
     get().playSound(sounds.confirm);
-    const deck = findDeck(deckId);
+    const deck = typeof deckOrId === "string" ? findDeck(deckOrId) : deckOrId;
     // Deal the new deck right away so the board never shows the previous deck's cards.
-    if (deck) set({ userSelectedDeck: deck, deck: generateDeckFromData(deck) });
+    if (deck)
+      set({
+        userSelectedDeck: deck,
+        deck: generateDeckFromData(deck),
+        cardShape: deck.shape ?? "leaf",
+        selectedIds: [],
+        matches: [],
+        score: 0,
+      });
+  },
+
+  setCardShape: (cardShape) => {
+    get().playSound(sounds.buttonSelect);
+    set({ cardShape });
   },
 
   selectCard: (cardId) => {

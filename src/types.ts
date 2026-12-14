@@ -1,3 +1,5 @@
+import type { CardShape } from "../convex/deckRules";
+
 /** One card face as it is authored in a deck. Each one is dealt twice. */
 export interface CardData {
   /** URL of the card art. Bundled decks resolve it at build time; a remote deck can use any URL. */
@@ -13,6 +15,8 @@ export interface DeckData {
   title: string;
   coverIndex: number;
   cards: CardData[];
+  /** How the cards are cut. Built-in decks use the original leaf shape. */
+  shape?: CardShape;
 }
 
 /** A card dealt onto the board. `id` is its position in the shuffled deck. */

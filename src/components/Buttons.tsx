@@ -2,8 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { BiHide, BiReset, BiShow } from "react-icons/bi";
-import { MdPhotoSizeSelectActual, MdVolumeOff, MdVolumeUp } from "react-icons/md";
+import { MdCropSquare, MdPhotoSizeSelectActual, MdVolumeOff, MdVolumeUp } from "react-icons/md";
 import { sounds } from "@/constants";
+import { CARD_SHAPE_LABELS, nextCardShape } from "@/constants/cardShapes";
 import useBackgroundAudio from "@/hooks/useBackgroundAudio";
 import useStore from "@/store";
 
@@ -70,6 +71,24 @@ export function SoundOnOffButton() {
     >
       <span className="icon">{isPlaying ? <MdVolumeOff /> : <MdVolumeUp />}</span>
       <span>{isPlaying ? "Off" : "On"}</span>
+    </button>
+  );
+}
+
+/** Cycles the card shape for this game. Each deck starts in the shape its maker picked. */
+export function CardShapeButton() {
+  const cardShape = useStore((state) => state.cardShape);
+  const setCardShape = useStore((state) => state.setCardShape);
+  return (
+    <button
+      type="button"
+      onClick={() => setCardShape(nextCardShape(cardShape))}
+      aria-label={`Card shape: ${CARD_SHAPE_LABELS[cardShape]}. Change shape`}
+    >
+      <span className="icon">
+        <MdCropSquare />
+      </span>
+      <span>{CARD_SHAPE_LABELS[cardShape]}</span>
     </button>
   );
 }
