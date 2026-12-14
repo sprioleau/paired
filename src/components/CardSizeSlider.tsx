@@ -71,6 +71,9 @@ export default function CardSizeSlider({ placement = "toolbar" }: Props) {
           step={1}
           value={selected}
           aria-valuetext={LABELS[cardSize]}
+          // The knob rides the ramp's centre line: halfway up the chosen step, so it
+          // climbs slightly from the small end to the large end.
+          style={{ "--knob": `${1 - heightAt(selected + 0.5) / 200}` } as CSSProperties}
           onChange={(event) => {
             const size = CARD_SIZES[Number(event.target.value)];
             if (size && size !== cardSize) setCardSize(size);

@@ -74,9 +74,11 @@
   // so it is inset by half a step on each end, less half the handle.
   &__input {
     --step: calc((var(--ramp-width) - 2 * var(--gap)) / 3);
+    // Overhangs the ramp above and below so the knob is never clipped.
+    --overhang: 0.5rem;
     position: absolute;
-    top: 0;
-    bottom: 0;
+    top: calc(-1 * var(--overhang));
+    bottom: calc(-1 * var(--overhang));
     left: calc(0.15rem + var(--step) / 2 - var(--thumb) / 2);
     width: calc(var(--ramp-width) - var(--step) + var(--thumb));
     height: auto;
@@ -106,11 +108,23 @@
     &::-webkit-slider-thumb {
       @include thumb;
       appearance: none;
-      margin-top: calc((var(--ramp-height) + 0.3rem - var(--thumb)) / 2);
+      // Centre the knob on the ramp's centre line at this step (see --knob).
+      margin-top: calc(
+        var(--overhang) + 0.15rem + var(--ramp-height) * var(--knob) - var(--thumb) / 2
+      );
+      transition:
+        transform 120ms ease-out,
+        margin 150ms ease-out;
     }
 
     &::-moz-range-thumb {
       @include thumb;
+      // Firefox centres the knob on the track; shift it onto the centre line.
+      translate: 0
+        calc(
+          var(--overhang) + 0.15rem + var(--ramp-height) * var(--knob) -
+            (var(--ramp-height) + 0.3rem + 2 * var(--overhang)) / 2
+        );
     }
 
     &:focus-visible::-webkit-slider-thumb {
@@ -167,8 +181,8 @@
     .card-size__input {
       writing-mode: vertical-lr;
       direction: rtl;
-      left: 0;
-      right: 0;
+      left: calc(-1 * var(--overhang));
+      right: calc(-1 * var(--overhang));
       top: calc(0.15rem + var(--step) / 2 - var(--thumb) / 2);
       bottom: auto;
       width: auto;
@@ -184,9 +198,19 @@
         height: auto;
       }
 
+      &::-moz-range-thumb {
+        translate: calc(
+            var(--overhang) + 0.15rem + var(--ramp-height) * var(--knob) -
+              (var(--ramp-height) + 0.3rem + 2 * var(--overhang)) / 2
+          )
+          0;
+      }
+
       &::-webkit-slider-thumb {
         margin-top: 0;
-        margin-left: calc((var(--ramp-height) + 0.3rem - var(--thumb)) / 2);
+        margin-left: calc(
+          var(--overhang) + 0.15rem + var(--ramp-height) * var(--knob) - var(--thumb) / 2
+        );
       }
     }
   }
