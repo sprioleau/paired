@@ -1,12 +1,16 @@
 @use "../utils/variables" as *;
 @use "../utils/mixins" as *;
 
+// "Card size": a wedge, thin on the left and tall on the right, cut into three
+// steps. Steps up to the chosen size are filled.
 .card-size {
+  --ramp-width: 7.5rem;
+  --ramp-height: 1.5rem;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.75rem;
   margin: 0.5rem 0;
-  padding: 0.35rem 0.9rem;
+  padding: 0.45rem 0.9rem;
   border-radius: 0.5rem;
   background: rgba($white, 0.7);
   box-shadow: 0 5px 10px -5px rgba($purple, 0.3);
@@ -20,29 +24,44 @@
     white-space: nowrap;
   }
 
-  &__control {
+  // Holds the focus ring, which the clipped ramp would cut off.
+  &__track {
+    border-radius: 0.3rem;
+    padding: 0.15rem;
+
+    &:has(input:focus-visible) {
+      outline: 3px solid rgba($purple, 0.6);
+      outline-offset: 2px;
+    }
+  }
+
+  &__ramp {
     display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: $purple;
+    gap: 3px;
+    width: var(--ramp-width);
+    height: var(--ramp-height);
   }
 
-  &__icon {
-    flex: none;
-
-    &--small {
-      font-size: 1rem;
-    }
-
-    &--large {
-      font-size: 1.4rem;
-    }
-  }
-
-  &__input {
-    width: 7rem;
-    accent-color: $purple;
+  &__step {
+    position: relative;
+    flex: 1;
+    display: flex;
     cursor: pointer;
+  }
+
+  &__fill {
+    flex: 1;
+    background: rgba($purple, 0.2);
+    clip-path: polygon(0 var(--from), 100% var(--to), 100% 100%, 0 100%);
+    transition: background-color 150ms ease-out;
+
+    .filled > & {
+      background: $purple;
+    }
+
+    .card-size__step:hover:not(.filled) > & {
+      background: rgba($purple, 0.4);
+    }
   }
 }
 
@@ -67,15 +86,15 @@
       transform: rotate(180deg);
     }
 
-    .card-size__control {
+    // Upright: small at the bottom, widening towards large at the top.
+    .card-size__ramp {
       flex-direction: column-reverse;
+      width: var(--ramp-height);
+      height: var(--ramp-width);
     }
 
-    .card-size__input {
-      writing-mode: vertical-lr;
-      direction: rtl;
-      width: auto;
-      height: 8rem;
+    .card-size__fill {
+      clip-path: polygon(var(--from) 100%, var(--to) 0, 100% 0, 100% 100%);
     }
   }
 }

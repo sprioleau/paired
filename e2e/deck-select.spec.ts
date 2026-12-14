@@ -85,3 +85,21 @@ test("a deck picked further down the list opens the board at the top", async ({ 
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.getByRole("button", { name: /hide matches/i })).toBeInViewport();
 });
+
+test("the card size picker resizes the board and is remembered", async ({ page }) => {
+  await startDeck(page, "Fruits");
+  const board = page.locator(".cards");
+  await expect(board).toHaveAttribute("data-size", "large");
+  const before = (await cards(page).first().boundingBox())?.width ?? 0;
+
+  // Click the visible step (the radio inside it is visually hidden).
+  await page.getByRole("radio", { name: "Small" }).locator("..").click();
+  await expect(board).toHaveAttribute("data-size", "small");
+  await expect
+    .poll(async () => (await cards(page).first().boundingBox())?.width ?? 0)
+    .toBeLessThan(before);
+
+  await page.reload();
+  await expect(page.locator(".cards")).toHaveAttribute("data-size", "small");
+  await expect(page.getByRole("radio", { name: "Small" })).toBeChecked();
+});
