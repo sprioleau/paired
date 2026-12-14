@@ -4,16 +4,18 @@
   width: 100vw;
   height: 100vh;
   z-index: 5;
-  background-color: green;
   top: 0;
   left: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: 
-    linear-gradient(217deg, rgba(153, 0, 255, 1), rgba(255,0,0,0) 70.71%),
-    linear-gradient(127deg, rgba(255, 0, 179, 1), rgba(0,255,0,0) 70.71%),
-    linear-gradient(336deg, rgba(0, 0, 255, 1), rgba(0,0,255,0) 70.71%);
+  background:
+    linear-gradient(217deg, rgba(153, 0, 255, 1), rgba(255, 0, 0, 0) 70.71%),
+    linear-gradient(127deg, rgba(255, 0, 179, 1), rgba(0, 255, 0, 0) 70.71%),
+    linear-gradient(336deg, rgba(0, 0, 255, 1), rgba(0, 0, 255, 0) 70.71%);
+  // The gradients fade to transparent, so give them a solid base. Without it the
+  // board shows through and competes with the message.
+  background-color: white;
 
   &__message-wrapper {
     display: flex;
@@ -25,5 +27,10 @@
     box-shadow: 0 5px 25px 0 rgba(153, 0, 255, 0.5);
     border-radius: 1rem;
     margin: 1rem 2rem;
+  }
+
+  // Center the buttons, including when they wrap onto two lines on phones.
+  .button-row {
+    justify-content: center;
   }
 }

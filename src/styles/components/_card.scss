@@ -1,3 +1,6 @@
+@use "../utils/variables" as *;
+@use "../utils/mixins" as *;
+
 .card {
   --rotation-y: 0;
   --scale: 1;
@@ -7,16 +10,19 @@
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
   transform: rotateY(var(--rotation-y)) scale(var(--scale));
-  transition: all 0.5s ease-out, border-radius 1ms;
+  transition:
+    all 0.5s ease-out,
+    border-radius 1ms;
   position: relative;
   user-select: none;
   margin: 0;
   padding: 0;
-  box-shadow: 
+  box-shadow:
     0 5px 10px 0 rgba(0, 0, 0, 0.2),
     0 0 30px -5px rgba(68, 47, 47, 0.1);
 
-  &:hover, &:focus {
+  &:hover,
+  &:focus {
     --scale: 1.05;
     cursor: pointer;
   }
@@ -29,7 +35,7 @@
     margin-right: 0;
   }
 
-  &__front, 
+  &__front,
   &__back {
     pointer-events: none;
     position: absolute;
@@ -55,7 +61,7 @@
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
     background-color: white;
-    background-image: url("/card-back.png");
+    background-image: url("../../assets/card-back.png");
     background-size: cover;
   }
 }
@@ -64,8 +70,7 @@
   --border-width: 5px;
   --rotation-y: 180deg;
   pointer-events: none;
-  box-shadow:
-    0 0 0 var(--border-width) rgba(123, 255, 0, 0.829);
+  box-shadow: 0 0 0 var(--border-width) rgba(123, 255, 0, 0.829);
 
   &.hidden {
     visibility: hidden;
@@ -75,7 +80,7 @@
   &:focus {
     box-shadow:
       0 0 0 0.35rem rgba(123, 255, 0, 0.829),
-      0 0 0 calc(0.35rem + var(--border-width)) rgba($purple, 0.8),
+      0 0 0 calc(0.35rem + var(--border-width)) rgba($purple, 0.8);
   }
 }
 

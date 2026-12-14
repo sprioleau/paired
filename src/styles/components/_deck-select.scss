@@ -9,7 +9,7 @@
     font-size: 1.5rem;
     margin-bottom: 1.5rem;
   }
-  
+
   &__decks {
     display: flex;
     align-items: flex-end;
@@ -18,7 +18,7 @@
     max-width: calc(var(--max-card-width) * 3 + var(--card-gap) * 2 * 3);
     width: 100%;
   }
-  
+
   &__deck {
     margin: var(--card-gap);
     width: clamp(200px, 20vw, var(--max-card-width));
@@ -41,7 +41,7 @@
     position: relative;
     border-radius: 2rem;
   }
-  
+
   &__cover-image {
     --scale: 1;
     width: 100%;
@@ -54,7 +54,8 @@
     transform: scale(var(--scale));
     transition: transform 0.25s ease-out;
 
-    &:hover, &:focus {
+    &:hover,
+    &:focus {
       --scale: 1.05;
       cursor: pointer;
     }
