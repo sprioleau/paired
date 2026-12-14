@@ -1,11 +1,34 @@
 @use "../utils/variables" as *;
 @use "../utils/mixins" as *;
 
-// "Card size": a wedge, thin on the left and tall on the right, cut into three
-// steps. Steps up to the chosen size are filled.
+// The range handle: a white circle with a purple ring.
+@mixin thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid $purple;
+  border-radius: 50%;
+  background: $white;
+  // A white halo outside the purple stroke keeps the ring visible over the filled steps.
+  box-shadow:
+    0 0 0 2px $white,
+    0 2px 6px 2px rgba($purple, 0.45);
+  transition: transform 120ms ease-out;
+}
+
+@mixin thumb-focus {
+  outline: 3px solid rgba($purple, 0.55);
+  outline-offset: 3px;
+}
+
+// "Card size": a wedge, short on the left and tall on the right, cut into three
+// steps. Steps up to the chosen size are filled. A native range input lies on
+// top with a hidden track; only its round handle shows, and it snaps to each step.
 .card-size {
-  --ramp-width: 7.5rem;
-  --ramp-height: 1.5rem;
+  --ramp-width: 8rem;
+  --ramp-height: 1.6rem;
+  --gap: 3px;
+  --thumb: 1.4rem;
   display: flex;
   align-items: center;
   gap: 0.75rem;
@@ -24,43 +47,86 @@
     white-space: nowrap;
   }
 
-  // Holds the focus ring, which the clipped ramp would cut off.
   &__track {
-    border-radius: 0.3rem;
+    position: relative;
     padding: 0.15rem;
-
-    &:has(input:focus-visible) {
-      outline: 3px solid rgba($purple, 0.6);
-      outline-offset: 2px;
-    }
   }
 
   &__ramp {
     display: flex;
-    gap: 3px;
+    gap: var(--gap);
     width: var(--ramp-width);
     height: var(--ramp-height);
   }
 
   &__step {
-    position: relative;
-    flex: 1;
-    display: flex;
-    cursor: pointer;
-  }
-
-  &__fill {
     flex: 1;
     background: rgba($purple, 0.2);
     clip-path: polygon(0 var(--from), 100% var(--to), 100% 100%, 0 100%);
     transition: background-color 150ms ease-out;
 
-    .filled > & {
+    &.filled {
       background: $purple;
     }
+  }
 
-    .card-size__step:hover:not(.filled) > & {
-      background: rgba($purple, 0.4);
+  // The input's handle travels between the centres of the first and last steps,
+  // so it is inset by half a step on each end, less half the handle.
+  &__input {
+    --step: calc((var(--ramp-width) - 2 * var(--gap)) / 3);
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(0.15rem + var(--step) / 2 - var(--thumb) / 2);
+    width: calc(var(--ramp-width) - var(--step) + var(--thumb));
+    height: auto;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    appearance: none;
+    cursor: pointer;
+    touch-action: none;
+
+    &:focus {
+      outline: none;
+    }
+
+    &::-webkit-slider-runnable-track {
+      height: 100%;
+      background: transparent;
+      border: 0;
+    }
+
+    &::-moz-range-track {
+      height: 100%;
+      background: transparent;
+      border: 0;
+    }
+
+    &::-webkit-slider-thumb {
+      @include thumb;
+      appearance: none;
+      margin-top: calc((var(--ramp-height) + 0.3rem - var(--thumb)) / 2);
+    }
+
+    &::-moz-range-thumb {
+      @include thumb;
+    }
+
+    &:focus-visible::-webkit-slider-thumb {
+      @include thumb-focus;
+    }
+
+    &:focus-visible::-moz-range-thumb {
+      @include thumb-focus;
+    }
+
+    &:active::-webkit-slider-thumb {
+      transform: scale(1.15);
+    }
+
+    &:active::-moz-range-thumb {
+      transform: scale(1.15);
     }
   }
 }
@@ -93,14 +159,45 @@
       height: var(--ramp-width);
     }
 
-    .card-size__fill {
+    .card-size__step {
       clip-path: polygon(var(--from) 100%, var(--to) 0, 100% 0, 100% 100%);
+    }
+
+    // A vertical range, minimum at the bottom.
+    .card-size__input {
+      writing-mode: vertical-lr;
+      direction: rtl;
+      left: 0;
+      right: 0;
+      top: calc(0.15rem + var(--step) / 2 - var(--thumb) / 2);
+      bottom: auto;
+      width: auto;
+      height: calc(var(--ramp-width) - var(--step) + var(--thumb));
+
+      &::-webkit-slider-runnable-track {
+        width: 100%;
+        height: auto;
+      }
+
+      &::-moz-range-track {
+        width: 100%;
+        height: auto;
+      }
+
+      &::-webkit-slider-thumb {
+        margin-top: 0;
+        margin-left: calc((var(--ramp-height) + 0.3rem - var(--thumb)) / 2);
+      }
     }
   }
 }
 
 @include sm {
   .card-size {
+    // Bigger to drag with a finger.
+    --ramp-width: 10rem;
+    --ramp-height: 1.9rem;
+    --thumb: 1.7rem;
     width: 100%;
     justify-content: center;
   }
