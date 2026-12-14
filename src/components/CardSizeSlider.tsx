@@ -4,11 +4,6 @@ import clsx from "clsx";
 import { type CSSProperties, useEffect, useId } from "react";
 import useStore, { CARD_SIZES, type CardSize } from "@/store";
 
-interface Props {
-  /** "toolbar" sits with the buttons; "side" floats on the right edge on wider screens. */
-  placement?: "toolbar" | "side";
-}
-
 const LABELS: Record<CardSize, string> = { small: "Small", medium: "Medium", large: "Large" };
 
 /** The smallest step's short side, as a share of the ramp's full height. */
@@ -25,7 +20,7 @@ function heightAt(position: number) {
  * handle can be dragged and snaps to each step, and it works with a keyboard and
  * screen readers.
  */
-export default function CardSizeSlider({ placement = "toolbar" }: Props) {
+export default function CardSizeSlider() {
   const id = useId();
   const cardSize = useStore((state) => state.cardSize);
   const setCardSize = useStore((state) => state.setCardSize);
@@ -35,7 +30,7 @@ export default function CardSizeSlider({ placement = "toolbar" }: Props) {
   useEffect(() => loadCardSize(), [loadCardSize]);
 
   return (
-    <div className={clsx("card-size", `card-size--${placement}`)}>
+    <div className="card-size">
       <label
         htmlFor={id}
         className="card-size__label"
