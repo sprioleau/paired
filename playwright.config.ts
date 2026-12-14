@@ -26,7 +26,7 @@ export default defineConfig({
   webServer: externalBaseURL
     ? undefined
     : {
-        command: `pnpm build && pnpm preview --port ${PORT} --strictPort`,
+        command: `pnpm build && pnpm start --port ${PORT}`,
         url: `http://localhost:${PORT}`,
         reuseExistingServer: !process.env.CI,
         timeout: 180_000,

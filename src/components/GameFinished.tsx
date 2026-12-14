@@ -1,3 +1,5 @@
+"use client";
+
 import useStore, { selectAllMatchesFound } from "@/store";
 import { DeckSelectButton, ResetGameButton } from "./Buttons";
 

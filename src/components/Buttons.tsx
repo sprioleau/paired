@@ -1,7 +1,8 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import { BiHide, BiReset, BiShow } from "react-icons/bi";
 import { MdPhotoSizeSelectActual, MdVolumeOff, MdVolumeUp } from "react-icons/md";
-import { useNavigate } from "react-router";
-import backgroundMusicUrl from "@/assets/audio/background-trim.mp3";
 import { sounds } from "@/constants";
 import useBackgroundAudio from "@/hooks/useBackgroundAudio";
 import useStore from "@/store";
@@ -9,12 +10,12 @@ import useStore from "@/store";
 export function DeckSelectButton() {
   const resetGame = useStore((state) => state.resetGame);
   const playSound = useStore((state) => state.playSound);
-  const navigate = useNavigate();
+  const router = useRouter();
 
   const handleGoToSelectDeck = () => {
     playSound(sounds.buttonSelect);
     resetGame();
-    void navigate("/");
+    router.push("/");
   };
 
   return (
@@ -60,7 +61,7 @@ export function ShowHideMatchesButton() {
 }
 
 export function SoundOnOffButton() {
-  const { isPlaying, setIsPlaying } = useBackgroundAudio({ url: backgroundMusicUrl });
+  const { isPlaying, setIsPlaying } = useBackgroundAudio({ url: "/sounds/background.mp3" });
 
   return (
     <button

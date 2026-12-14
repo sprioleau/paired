@@ -1,3 +1,5 @@
+"use client";
+
 import clsx from "clsx";
 import useStore from "@/store";
 import type { DealtCard } from "@/types";

@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import cardBack from "@/assets/card-back.png";
+import cardBackImage from "@/assets/card-back.png";
+
+const cardBack = cardBackImage.src;
+
 import { areImagesLoaded, preloadImages } from "@/assets/imageCache";
 import type { DeckData } from "@/types";
 

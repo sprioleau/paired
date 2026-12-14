@@ -1,6 +1,8 @@
+"use client";
+
 import { type LottieHandle, LottieSvg } from "lottie-react";
+import { useRouter } from "next/navigation";
 import { useRef } from "react";
-import { useNavigate } from "react-router";
 import { preloadImages } from "@/assets/imageCache";
 import confettiBurst from "@/constants/confetti-burst.json";
 import { deckImageUrls } from "@/hooks/useDeckImages";
@@ -13,11 +15,11 @@ interface Props {
 }
 
 export default function DeckCover({ deck, onSelect }: Props) {
-  const { id, title, cards, coverIndex } = deck;
+  const { title, cards, coverIndex } = deck;
   const selectDeck = useStore((state) => state.selectDeck);
-  const navigate = useNavigate();
+  const router = useRouter();
   const lottieRef = useRef<LottieHandle>(null);
-  const coverCard = cards[coverIndex];
+  const coverCard = cards[coverIndex] ?? cards[0];
 
   // Start fetching the deck as soon as a player shows interest in it.
   const preloadDeck = () => void preloadImages(deckImageUrls(deck));
@@ -26,7 +28,7 @@ export default function DeckCover({ deck, onSelect }: Props) {
     preloadDeck();
     onSelect();
     lottieRef.current?.play();
-    selectDeck(id);
+    selectDeck(deck.id);
   };
 
   return (
@@ -55,7 +57,7 @@ export default function DeckCover({ deck, onSelect }: Props) {
             loop={false}
             autoplay={false}
             speed={2}
-            subscriptions={{ complete: () => void navigate("/play") }}
+            subscriptions={{ complete: () => router.push("/play") }}
             lottieRef={lottieRef}
             style={{
               position: "absolute",

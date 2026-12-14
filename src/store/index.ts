@@ -1,5 +1,4 @@
 import { create } from "zustand";
-import gameSoundsUrl from "@/assets/audio/game-sounds.mp3";
 import { sounds } from "@/constants";
 import availableDecks, { DEFAULT_DECK_ID, findDeck } from "@/decks";
 import type { Deck, DeckData, Sound } from "@/types";
@@ -32,7 +31,7 @@ let gameSounds: HTMLAudioElement | undefined;
 /** One shared element for the sound sprite, loaded once up front. */
 function getGameSounds() {
   if (!gameSounds) {
-    gameSounds = new Audio(gameSoundsUrl);
+    gameSounds = new Audio("/sounds/game-sounds.mp3");
     gameSounds.preload = "auto";
   }
   return gameSounds;

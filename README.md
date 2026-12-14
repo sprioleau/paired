@@ -2,16 +2,15 @@
 
 🃏 Card Matching Game for Kids
 
-[![Netlify Status](https://api.netlify.com/api/v1/badges/5d24f9b1-a6fe-4b03-8acd-e40e19a95551/deploy-status)](https://app.netlify.com/sites/paired/deploys)
-
-Play it at [paired.netlify.app](https://paired.netlify.app).
+Hosted on [Vercel](https://vercel.com). Every push to `main` deploys to production, and
+every pull request gets its own preview deployment.
 
 ## Stack
 
-- [React 19](https://react.dev) with [Vite 8](https://vite.dev) and TypeScript 7
-- [React Router 8](https://reactrouter.com) and [Zustand 5](https://zustand.docs.pmnd.rs) for game state
+- [Next.js 16](https://nextjs.org) (App Router) with React 19, the React Compiler and TypeScript 7
+- [Zustand 5](https://zustand.docs.pmnd.rs) for game state
 - Sass for styles
-- [vite-plugin-pwa](https://vite-pwa-org.netlify.app) for the offline service worker
+- A small hand-written service worker (`public/service-worker.js`) for fast repeat visits
 - [Biome](https://biomejs.dev) for linting and formatting
 - [Vitest](https://vitest.dev) for unit tests and [Playwright](https://playwright.dev) for end-to-end tests
 
@@ -29,10 +28,10 @@ pnpm dev          # http://localhost:3000
 | Script | What it does |
 | --- | --- |
 | `pnpm dev` | Start the dev server |
-| `pnpm build` | Type-check and build to `build/` |
-| `pnpm preview` | Serve the production build |
+| `pnpm build` | Production build to `.next/` |
+| `pnpm start` | Serve the production build |
 | `pnpm lint` / `pnpm format` | Check / fix with Biome |
-| `pnpm typecheck` | Run `tsc --noEmit` |
+| `pnpm typecheck` | Generate Next.js route types, then run `tsc --noEmit` |
 | `pnpm test` | Run unit tests |
 | `pnpm test:e2e` | Build, serve and run the Playwright suite (desktop and mobile) |
 
@@ -45,13 +44,14 @@ E2E_BASE_URL=http://localhost:5050 pnpm test:e2e
 ## Decks
 
 Each deck lives in `src/decks/<deck-id>.ts` and lists its cards. Every card is dealt twice.
-Card art lives in `src/assets/decks/<deck-id>/` as WebP. Vite fingerprints each file, so
-`/assets/*` is served with `Cache-Control: immutable` (see `public/_headers`).
+Card art lives in `src/assets/decks/<deck-id>/` as WebP. Next.js fingerprints each file under
+`/_next/static/media/`, which is served with `Cache-Control: immutable`.
 
 To add art, convert the originals (GIF, PNG, JPEG or WebP; animation is kept):
 
 ```sh
 node scripts/optimize-deck-images.ts ~/Downloads/my-deck my-deck
+pnpm images:map   # regenerates src/decks/bundledImages.ts
 ```
 
 ### How images load
@@ -61,7 +61,8 @@ node scripts/optimize-deck-images.ts ~/Downloads/my-deck my-deck
 - Deck covers are cached when the deck list shows. A deck's cards start loading when a
   player hovers, focuses or picks it, and the board is dealt only once every face is
   decoded, so a card never flips to a blank face.
-- The service worker keeps fingerprinted art and sounds in a cache-first store for offline play.
+- The service worker keeps fingerprinted build files and art cache-first, and the sounds
+  stale-while-revalidate.
 
 Components only see a card's `image` URL, so a deck stored elsewhere (for example,
 community decks in a database) can supply URLs from its own storage and get the same

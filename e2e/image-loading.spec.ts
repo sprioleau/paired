@@ -86,7 +86,7 @@ test("card art is downloaded once per visit, however much the board is reshuffle
   const downloads = await page.evaluate(() =>
     performance
       .getEntriesByType("resource")
-      .filter((e) => /\/(assets|images)\/.+\.(webp|gif|png)$/.test(e.name))
+      .filter((e) => /\/(assets|images|_next\/static\/media)\/.+\.(webp|gif|png)$/.test(e.name))
       .filter((e) => (e as PerformanceResourceTiming).transferSize > 0)
       .map((e) => new URL(e.name).pathname),
   );
@@ -98,7 +98,7 @@ test("card art is downloaded once per visit, however much the board is reshuffle
 test("card art comes from fingerprinted, immutable URLs", async ({ page, request }) => {
   await startDeck(page, "Fruits");
   const url = await imageUrlOf(cards(page).first());
-  expect(url).toMatch(/\/assets\/.+-[\w-]{8}\.webp$/);
+  expect(url).toMatch(/\/_next\/static\/media\/.+\.[\w-]{8,}\.webp$/);
   const response = await request.get(url);
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]).toContain("image/webp");

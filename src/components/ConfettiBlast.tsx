@@ -1,3 +1,5 @@
+"use client";
+
 import { confetti } from "dom-confetti";
 import { useEffect, useRef } from "react";
 import { confettiConfig } from "@/constants";

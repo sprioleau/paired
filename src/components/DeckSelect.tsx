@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useState } from "react";
 import { preloadImages } from "@/assets/imageCache";
 import availableDecks from "@/decks";
@@ -11,12 +13,15 @@ export default function DeckSelect() {
     void preloadImages(availableDecks.map((deck) => deck.cards[deck.coverIndex].image));
   }, []);
 
+  const pointerEvents = allowSelections ? "auto" : "none";
+
   return (
     <div className="deck-select">
       <h2 className="deck-select__prompt">Select a deck!</h2>
       <ul
         className="deck-select__decks"
-        style={{ pointerEvents: allowSelections ? "auto" : "none" }}
+        aria-label="Paired decks"
+        style={{ pointerEvents }}
       >
         {availableDecks.map((deck) => (
           <DeckCover

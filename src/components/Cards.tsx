@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect } from "react";
 import useDeckImages from "@/hooks/useDeckImages";
 import useStore from "@/store";

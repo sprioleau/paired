@@ -1,3 +1,5 @@
+"use client";
+
 import ScoreBoard from "./ScoreBoard";
 
 export default function Header() {
