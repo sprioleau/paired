@@ -11,7 +11,7 @@
 // Optical sizes, measured against the leaf: a circle fills less of its box so it is
 // drawn a little larger, and a square fills more so it is drawn a little smaller.
 .cards[data-shape="circle"] {
-  --shape-scale: 1.08;
+  --shape-scale: 1.05;
 }
 
 .cards[data-shape="rounded"] {
