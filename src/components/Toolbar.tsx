@@ -5,6 +5,7 @@ import {
   ShowHideMatchesButton,
   SoundOnOffButton,
 } from "./Buttons";
+import CardSizeSlider from "./CardSizeSlider";
 
 export default function Toolbar() {
   return (
@@ -15,6 +16,7 @@ export default function Toolbar() {
         <DeckSelectButton />
         <CardShapeButton />
         <SoundOnOffButton />
+        <CardSizeSlider />
       </div>
     </div>
   );

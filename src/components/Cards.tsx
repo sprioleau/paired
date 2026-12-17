@@ -11,6 +11,7 @@ export default function Cards() {
   const selectCard = useStore((state) => state.selectCard);
   const userSelectedDeck = useStore((state) => state.userSelectedDeck);
   const cardShape = useStore((state) => state.cardShape);
+  const cardSize = useStore((state) => state.cardSize);
   // Deal only once every card face is decoded, so no card ever flips to a blank face.
   const imagesReady = useDeckImages(userSelectedDeck);
 
@@ -34,6 +35,7 @@ export default function Cards() {
     <ul
       className="cards"
       data-shape={cardShape}
+      data-size={cardSize}
     >
       {Object.values(cards).map((card) => (
         <Card

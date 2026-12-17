@@ -224,11 +224,16 @@ export default function DeckBuilder({ deckId, initial, isSample }: Props) {
                   key={card.giphyId}
                   className={clsx("builder__chosen-card", `shape-${shape}`)}
                 >
-                  <img
+                  <span
+                    className="builder__chosen-plate"
                     style={{ backgroundColor: CARD_COLORS[index % CARD_COLORS.length] }}
-                    src={card.image}
-                    alt={card.title || "Card image"}
-                  />
+                  >
+                    <img
+                      className="builder__chosen-art"
+                      src={card.image}
+                      alt={card.title || "Card image"}
+                    />
+                  </span>
                   <button
                     type="button"
                     className="builder__icon-button builder__remove"

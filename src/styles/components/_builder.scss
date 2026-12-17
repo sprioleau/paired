@@ -112,7 +112,7 @@
   &__shape-swatch {
     width: 3rem;
     height: 3rem;
-    background: linear-gradient(135deg, #f032e6, #4363d8);
+    background: $purple;
   }
 
   &__share {
@@ -150,18 +150,30 @@
     gap: 0.75rem;
   }
 
+  // Room between chosen cards, so each card's remove and cover buttons clearly belong to it.
+  &__chosen-list {
+    gap: 2rem 1.75rem;
+    padding: 0.5rem;
+  }
+
   &__chosen-card {
     position: relative;
     aspect-ratio: 1;
     // The art is cut to the deck's shape; the buttons sit on its corners, uncut.
+  }
 
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: var(--border-radius);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
-    }
+  &__chosen-plate {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  }
+
+  &__chosen-art {
+    // An <img> doesn't stretch between its insets, so size it explicitly.
+    width: calc(100% - 2 * var(--art-inset, 0%));
+    height: calc(100% - 2 * var(--art-inset, 0%));
+    object-fit: cover;
   }
 
   &__icon-button {
