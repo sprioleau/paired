@@ -1,0 +1,82 @@
+@use "../utils/mixins" as *;
+
+// Card shapes. A deck picks one; players can switch while playing.
+// --border-radius cuts the card, --border-radius-reverse the art inside it.
+.cards[data-shape="leaf"] .card,
+.shape-leaf {
+  --border-radius: 10% 30%;
+  --border-radius-reverse: 30% 10%;
+}
+
+// Optical sizes, measured against the leaf: a circle fills less of its box so it is
+// drawn a little larger, and a square fills more so it is drawn a little smaller.
+.cards[data-shape="circle"] {
+  --shape-scale: 1.05;
+}
+
+.cards[data-shape="rounded"] {
+  --shape-scale: 0.98;
+}
+
+.cards[data-shape="square"] {
+  --shape-scale: 0.95;
+}
+
+// Shapes that cut off the corners also pull the art in from the edges, so a
+// circle doesn't crop away most of a picture that fills its frame.
+.cards[data-shape="leaf"] .card,
+.shape-leaf {
+  --art-inset: 5%;
+}
+
+.cards[data-shape="rounded"] .card,
+.shape-rounded {
+  --art-inset: 4%;
+  --art-radius: 16%;
+}
+
+.cards[data-shape="circle"] .card,
+.shape-circle {
+  --art-inset: 17%;
+  --art-radius: 16%;
+}
+
+.cards[data-shape="rounded"] .card,
+.shape-rounded {
+  --border-radius: 22%;
+  --border-radius-reverse: 22%;
+}
+
+.cards[data-shape="circle"] .card,
+.shape-circle {
+  --border-radius: 50%;
+  --border-radius-reverse: 50%;
+}
+
+.cards[data-shape="square"] .card,
+.shape-square {
+  --border-radius: 6%;
+  --border-radius-reverse: 6%;
+}
+
+@include md {
+  .cards[data-shape="leaf"] .card {
+    --border-radius: 1rem 30%;
+  }
+}
+
+.deck-select__cover-image[class*="shape-"],
+.builder__shape-swatch {
+  border-radius: var(--border-radius);
+}
+
+// The deck builder's previews and saved decks' covers use the same insets.
+.builder__chosen-art,
+.deck-select__cover-art {
+  position: absolute;
+  inset: var(--art-inset, 0);
+  border-radius: var(--art-radius, var(--border-radius));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}

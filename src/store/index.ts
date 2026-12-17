@@ -1,8 +1,14 @@
 import { create } from "zustand";
+import { createSoundSprite, type SoundSprite } from "@/audio/soundSprite";
 import { sounds } from "@/constants";
 import availableDecks, { DEFAULT_DECK_ID, findDeck } from "@/decks";
 import type { Deck, DeckData, Sound } from "@/types";
 import { generateDeckFromData, timeout } from "@/utils";
+import type { CardShape } from "../../convex/deckRules";
+
+export type CardSize = "small" | "medium" | "large";
+export const CARD_SIZES: CardSize[] = ["small", "medium", "large"];
+const CARD_SIZE_KEY = "paired:card-size";
 
 export interface GameState {
   deck: Deck;
@@ -11,13 +17,22 @@ export interface GameState {
   matches: string[];
   hideMatches: boolean;
   score: number;
+  /** The shape cards are drawn in. Starts as the deck's own shape; players can change it. */
+  cardShape: CardShape;
+  /** How big the cards are drawn. The player's choice, kept between visits. */
+  cardSize: CardSize;
 
   generateShuffledDeck: () => void;
   playSound: (sound: Sound) => void;
   addToScoreBy: (amount: number) => void;
   delayedGenerateShuffledDeck: (after?: number) => Promise<void>;
   toggleHideMatches: () => void;
-  selectDeck: (deckId: string) => void;
+  /** Takes a built-in deck's id or a whole deck (for saved decks). */
+  selectDeck: (deck: string | DeckData) => void;
+  setCardShape: (shape: CardShape) => void;
+  setCardSize: (size: CardSize) => void;
+  /** Reads the saved size after the page has loaded, so server and browser render the same first frame. */
+  loadCardSize: () => void;
   selectCard: (cardId: number) => void;
   compareCards: (idsToCompare: number[]) => void;
   deselectCards: (after: number, isMatch: boolean) => Promise<void>;
@@ -25,16 +40,19 @@ export interface GameState {
   resetGame: () => void;
 }
 
-let soundTimer: ReturnType<typeof setTimeout> | undefined;
-let gameSounds: HTMLAudioElement | undefined;
+let gameSounds: SoundSprite | undefined;
 
-/** One shared element for the sound sprite, loaded once up front. */
+/** The sound sprite, downloaded once up front. */
 function getGameSounds() {
-  if (!gameSounds) {
-    gameSounds = new Audio("/sounds/game-sounds.mp3");
-    gameSounds.preload = "auto";
-  }
+  gameSounds ??= createSoundSprite("/sounds/game-sounds.mp3");
   return gameSounds;
+}
+
+/** Browsers keep audio locked until the first tap or key press; unlock it then so the first sound isn't late. */
+if (typeof window !== "undefined") {
+  const unlock = () => getGameSounds().unlock();
+  window.addEventListener("pointerdown", unlock, { once: true, capture: true });
+  window.addEventListener("keydown", unlock, { once: true, capture: true });
 }
 
 const initialDeck = findDeck(DEFAULT_DECK_ID) ?? availableDecks[0];
@@ -48,19 +66,13 @@ export const useStore = create<GameState>()((set, get) => ({
   matches: [],
   hideMatches: false,
   score: 0,
+  cardShape: initialDeck.shape ?? "leaf",
+  cardSize: "large",
 
   generateShuffledDeck: () =>
     set((state) => ({ deck: generateDeckFromData(state.userSelectedDeck) })),
 
-  playSound: ({ startTime, duration, volume = 0.65 }) => {
-    const audio = getGameSounds();
-    if (soundTimer) clearTimeout(soundTimer);
-    audio.volume = volume;
-    audio.currentTime = startTime;
-    // Browsers reject play() until the page has had a user gesture; that is fine to ignore.
-    audio.play()?.catch(() => {});
-    soundTimer = setTimeout(() => audio.pause(), duration * 1000);
-  },
+  playSound: (sound) => getGameSounds().play(sound),
 
   addToScoreBy: (amount) => set((state) => ({ score: state.score + amount })),
 
@@ -74,11 +86,44 @@ export const useStore = create<GameState>()((set, get) => ({
     set((state) => ({ hideMatches: !state.hideMatches }));
   },
 
-  selectDeck: (deckId) => {
+  selectDeck: (deckOrId) => {
     get().playSound(sounds.confirm);
-    const deck = findDeck(deckId);
+    const deck = typeof deckOrId === "string" ? findDeck(deckOrId) : deckOrId;
     // Deal the new deck right away so the board never shows the previous deck's cards.
-    if (deck) set({ userSelectedDeck: deck, deck: generateDeckFromData(deck) });
+    if (deck)
+      set({
+        userSelectedDeck: deck,
+        deck: generateDeckFromData(deck),
+        cardShape: deck.shape ?? "leaf",
+        selectedIds: [],
+        matches: [],
+        score: 0,
+      });
+  },
+
+  setCardShape: (cardShape) => {
+    get().playSound(sounds.buttonSelect);
+    set({ cardShape });
+  },
+
+  setCardSize: (cardSize) => {
+    if (cardSize === get().cardSize) return;
+    get().playSound(sounds.buttonSelect);
+    set({ cardSize });
+    try {
+      localStorage.setItem(CARD_SIZE_KEY, cardSize);
+    } catch {
+      // Private browsing can refuse storage; the size still applies to this visit.
+    }
+  },
+
+  loadCardSize: () => {
+    try {
+      const saved = localStorage.getItem(CARD_SIZE_KEY);
+      if (saved && (CARD_SIZES as string[]).includes(saved)) set({ cardSize: saved as CardSize });
+    } catch {
+      // Storage unavailable: keep the default.
+    }
   },
 
   selectCard: (cardId) => {

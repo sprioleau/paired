@@ -1,9 +1,11 @@
 import {
+  CardShapeButton,
   DeckSelectButton,
   ResetGameButton,
   ShowHideMatchesButton,
   SoundOnOffButton,
 } from "./Buttons";
+import CardSizeSlider from "./CardSizeSlider";
 
 export default function Toolbar() {
   return (
@@ -12,7 +14,9 @@ export default function Toolbar() {
         <ShowHideMatchesButton />
         <ResetGameButton />
         <DeckSelectButton />
+        <CardShapeButton />
         <SoundOnOffButton />
+        <CardSizeSlider />
       </div>
     </div>
   );

@@ -6,10 +6,12 @@ test("lists every deck with its title and cover image", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Paired" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Select a deck!" })).toBeVisible();
 
-  const titles = page.locator(".deck-select__title");
+  // Only the built-in decks: saved decks from other tests may be listed below them.
+  const builtIn = page.getByRole("list", { name: "Paired decks" });
+  const titles = builtIn.locator(".deck-select__title");
   await expect(titles).toHaveText(DECKS.map((d) => d.title));
 
-  const covers = page.locator(".deck-select__cover-image");
+  const covers = builtIn.locator(".deck-select__cover-image");
   for (const index of DECKS.keys()) {
     const cover = covers.nth(index);
     const name = await cover.getAttribute("data-name");
@@ -22,7 +24,9 @@ test("lists every deck with its title and cover image", async ({ page }) => {
 
 test("cover images load", async ({ page }) => {
   await page.goto("/");
-  const covers = page.locator(".deck-select__cover-image");
+  const covers = page
+    .getByRole("list", { name: "Paired decks" })
+    .locator(".deck-select__cover-image");
   await expect(covers).toHaveCount(DECKS.length);
   const urls = await Promise.all((await covers.all()).map((c) => imageUrlOf(c)));
   const loaded = await page.evaluate(
@@ -80,4 +84,32 @@ test("a deck picked further down the list opens the board at the top", async ({ 
   await expect(cards(page).first()).toBeVisible();
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   await expect(page.getByRole("button", { name: /hide matches/i })).toBeInViewport();
+});
+
+test("the card size picker resizes the board and is remembered", async ({ page }) => {
+  await startDeck(page, "Fruits");
+  const board = page.locator(".cards");
+  await expect(board).toHaveAttribute("data-size", "large");
+  const before = (await cards(page).first().boundingBox())?.width ?? 0;
+
+  // Drag the handle all the way to the small end; it snaps to the first step.
+  const slider = page.getByRole("slider", { name: "Card size" });
+  const box = await slider.boundingBox();
+  if (!box) throw new Error("no slider");
+  await page.mouse.move(box.x + box.width - 10, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 12, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(board).toHaveAttribute("data-size", "small");
+  await expect
+    .poll(async () => (await cards(page).first().boundingBox())?.width ?? 0)
+    .toBeLessThan(before);
+
+  await page.reload();
+  await expect(page.locator(".cards")).toHaveAttribute("data-size", "small");
+  await expect(page.getByRole("slider", { name: "Card size" })).toHaveValue("0");
+  await expect(page.getByRole("slider", { name: "Card size" })).toHaveAttribute(
+    "aria-valuetext",
+    "Small",
+  );
 });

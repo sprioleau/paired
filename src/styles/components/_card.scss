@@ -9,7 +9,7 @@
   border-radius: var(--border-radius);
   transform-style: preserve-3d;
   -webkit-transform-style: preserve-3d;
-  transform: rotateY(var(--rotation-y)) scale(var(--scale));
+  transform: rotateY(var(--rotation-y)) scale(calc(var(--scale) * var(--shape-scale, 1)));
   transition:
     all 0.5s ease-out,
     border-radius 1ms;
@@ -48,9 +48,11 @@
   }
 
   &__image {
-    width: 100%;
-    height: 100%;
-    border-radius: var(--border-radius-reverse);
+    // Shapes that cut off the corners pull the art in from the edge and round it
+    // less than the card (see _shapes.scss), so most of the picture stays visible.
+    position: absolute;
+    inset: var(--art-inset, 0);
+    border-radius: var(--art-radius, var(--border-radius-reverse));
     background-size: cover;
     background-repeat: no-repeat;
     background-position: center;
